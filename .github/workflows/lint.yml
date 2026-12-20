@@ -1,0 +1,67 @@
+name: Lint Casks
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Casks/*.rb'
+      - '.github/workflows/lint.yml'
+  pull_request:
+    paths:
+      - 'Casks/*.rb'
+      - '.github/workflows/lint.yml'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: macos-15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Link checkout as local Homebrew tap
+        run: |
+          set -euo pipefail
+          OWNER="$(printf '%s' "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')"
+          REPO="$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')"
+          TAP_SHORT="${REPO#homebrew-}"
+          TAP_NAME="${OWNER}/${TAP_SHORT}"
+          TAP_DIR="$(brew --repository)/Library/Taps/${OWNER}/homebrew-${TAP_SHORT}"
+
+          mkdir -p "$(dirname "$TAP_DIR")"
+          rm -rf "$TAP_DIR"
+          ln -s "$GITHUB_WORKSPACE" "$TAP_DIR"
+
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --tap "$TAP_NAME"
+          fi
+
+          printf 'TAP_NAME=%s\n' "$TAP_NAME" >> "$GITHUB_ENV"
+
+      - name: Lint and audit Casks
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cask_files=(Casks/*.rb)
+
+          if [ "${#cask_files[@]}" -eq 0 ]; then
+            echo "No Casks/*.rb files present. Skipping cask checks."
+            exit 0
+          fi
+
+          cask_tokens=()
+          for cask_file in "${cask_files[@]}"; do
+            ruby -c "$cask_file"
+            cask_tokens+=("${TAP_NAME}/$(basename "$cask_file" .rb)")
+          done
+
+          brew style --cask "${cask_tokens[@]}"
+          brew audit --cask --strict "${cask_tokens[@]}"
