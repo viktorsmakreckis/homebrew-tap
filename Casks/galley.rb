@@ -1,6 +1,6 @@
 cask "galley" do
-  version "1.2.1"
-  sha256 "82b9e22dec69fa1695d494105e9466925ebfcc614ec312029e8952db03dacb3d"
+  version "1.2.2"
+  sha256 "453f22f609d885910c4790cf45659cd83d1b23532676c142e2bf4560ee6dcaf9"
 
   url "https://github.com/viktorsmakreckis/galley/releases/download/v#{version}/Galley-#{version}-arm64.zip"
   name "Galley"
