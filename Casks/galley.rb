@@ -1,6 +1,6 @@
 cask "galley" do
-  version "1.1.0"
-  sha256 "605e0a584ee99c4827764cc235634c6ec64eb7290561fa601609c778df296626"
+  version "1.1.1"
+  sha256 "552e75f6689f5e043c24faa7b56904d242d8f34e606e1cfbf50fcc189ab4c561"
 
   url "https://github.com/viktorsmakreckis/galley/releases/download/v#{version}/Galley-#{version}-arm64.zip"
   name "Galley"
@@ -13,7 +13,7 @@ cask "galley" do
   end
 
   depends_on arch: :arm64
-  depends_on macos: :sonoma
+  depends_on macos: :sequoia
 
   app "Galley.app"
   binary "#{appdir}/Galley.app/Contents/SharedSupport/galley"
